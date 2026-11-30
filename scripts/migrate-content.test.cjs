@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const knex = require('/var/lib/ghost/current/node_modules/knex');
+const {spawnSync} = require('node:child_process');
 const loaded = {exports: {}};
 new Function('require', 'module', 'exports', globalThis.migrationWorkerSource)(require, loaded, loaded.exports);
 const migration = loaded.exports;
@@ -19,6 +20,14 @@ before(async () => {
     settings = await source('settings').whereIn('key', bundle.settings.map(row => row.key));
 });
 after(() => source.destroy());
+
+test('标准输入命令入口能够导出完整 JSON 快照', () => {
+    const result = spawnSync(process.execPath, ['-', 'export', 'http://localhost:2368'], {
+        input: globalThis.migrationWorkerSource, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 30000
+    });
+    assert.equal(result.status, 0, (result.stderr || '').slice(0, 300));
+    assert.equal(JSON.parse(result.stdout).posts.length, bundle.posts.length);
+});
 
 async function fixture() {
     const db = knex({client: 'better-sqlite3', connection: {filename: ':memory:'}, useNullAsDefault: true});

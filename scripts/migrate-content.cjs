@@ -281,7 +281,7 @@ async function main() {
 }
 
 module.exports = {validateBundle, plan, applyData, rewrite, safeMediaPath, checkMedia, connect, exportBundle};
-if (require.main === module) main().catch(error => {
+if (require.main === module || process.argv[1] === '-') main().catch(error => {
     console.error(`迁移失败 ${error.code || ''}: ${String(error.message).slice(0, 400)}`);
     process.exitCode = 1;
 });
