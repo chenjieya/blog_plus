@@ -11,6 +11,8 @@
     "logs": "docker compose -f compose.dev.yml logs -f ghost",
     "init": "node scripts/initialize.mjs",
     "configure:navigation": "node scripts/initialize.mjs --navigation-only",
+    "migrate": "node scripts/migrate.mjs",
+    "test:migration": "node scripts/migrate.mjs --test",
     "check": "gscan content/themes/source --verbose",
     "smoke": "node scripts/smoke.mjs",
     "build": "node scripts/package-theme.mjs",
